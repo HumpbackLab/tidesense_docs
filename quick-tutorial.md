@@ -2,12 +2,13 @@
 
 （贴片/焊接完成后，安装好镜头座与镜头）
 - 下载最新SD卡发布文件，并烧录到SD卡中：https://github.com/HumpbackLab/tidesense/releases/latest
-- 使用USB线缆连接设备到电脑，此时应能识别一个RNDIS设备，如果未识别，参考附录。
-- 下载代码：https://github.com/HumpbackLab/tidesense 部署开发环境（强烈建议使用 Podman 和 TideSense 已发布的开发镜像，以确保环境一致）
+- 使用USB线缆连接设备到电脑，此时应能识别一个RNDIS设备和一个UVC设备，如果未识别，参考附录。
+- 此时可以使用电脑上的相机应用（Win10/Win11），预览图像，确认硬件没问题。
+- 根据预览图像拧动镜头来对焦，直到左右相机视野都足够清晰，使用固定圈固定此时镜头位置，防止松动
+- 下一步开发：下载代码：https://github.com/HumpbackLab/tidesense 部署开发环境（强烈建议使用 Podman 和 TideSense 已发布的开发镜像，以确保环境一致）
 - 编译构建TideConfigurator 并运行 https://github.com/HumpbackLab/tide_configurator 
 - 使用网页访问TideConfigurator，连接设备: 192.168.123.99, 用户名：root, 密码：tidesense
-- 在 相机标定 页面，选择镜头模式（鱼眼）， 点击启动预览，此时应该能出现双目的图像
-- 根据预览图像拧动镜头来对焦，直到左右相机视野都足够清晰，使用固定圈固定此时镜头位置，防止松动
+- 后续如果要关闭UVC模式自动启动，在 开机设置  页面，将启动项设置为None 即可。重启设备生效。
 - 进入 VIO 部署页，点击启动VIO，此时设备上会基于SD上预标定的文件运行schurvins。（由于各个设备安装、对焦可能有所差距，所以此时若发散是正常的，需要各个设备自行标定一次）。确认网页上能观察到vio的轨迹即可
 
 

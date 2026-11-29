@@ -33,7 +33,7 @@ Open the Camera Calibration page and select the installed lens type under Calibr
 | Wide-angle | Radtan (`pinhole-radtan`) | For standard or wide-angle lenses |
 | Fisheye | Equidistant (`pinhole-equi`) | For fisheye lenses |
 
-If you are using the fisheye lenses described in the Quick Start, select Fisheye here. The interface defaults to Wide-angle, so check the selection again before starting calibration.
+If your device has fisheye lenses, select Fisheye. The interface defaults to Wide-angle, so check the selection before starting calibration.
 
 Click Start Preview and confirm that both cameras produce images and the calibration target details are clear. The right camera on TideSense is mounted upside down, rotated by 180°, so it is normal for the right preview image to have a different orientation from the left. Calibration uses the raw images, with the mounting orientation represented by the extrinsics. Keep the image handling consistent between recording and operation.
 

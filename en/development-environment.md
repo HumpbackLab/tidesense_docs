@@ -1,30 +1,16 @@
 ---
-title: 'TideSense Development Environment Setup: Docker, Podman and Ubuntu'
-description: Prepare the TideSense build environment using Docker or Podman, or install Ubuntu 24.04 dependencies, ROS 2, Boost headers, Node.js and TideConfigurator tools directly.
+title: 'TideSense Development Environment Setup: Podman and Ubuntu'
+description: Set up the TideSense build environment with Podman, or install the build dependencies directly on Ubuntu 24.04.
 ---
 
 # Development Environment Setup
 
 The following two approaches provide the build dependencies required by the project. After obtaining the source code, run the commands from the repository root.
 
-## Option 1: Use Docker or Podman
-
-Docker:
+## Option 1: Use Podman
 
 ```bash
-docker pull ghcr.io/humpbacklab/tidesense-dev:ubuntu24.04
-SDK_ROOT=$(pwd -P)
-docker run --rm -it --privileged --network=host \
-  -v "$SDK_ROOT:$SDK_ROOT" -w "$SDK_ROOT" \
-  -v tidesense-calibration:/var/lib/containers/storage \
-  ghcr.io/humpbacklab/tidesense-dev:ubuntu24.04 bash
-```
-
-Podman:
-
-```bash
-podman pull ghcr.io/humpbacklab/tidesense-dev:ubuntu24.04
-TIDESENSE_DEV_IMAGE=ghcr.io/humpbacklab/tidesense-dev:ubuntu24.04 ./scripts/dev-container.sh shell
+./setup.sh
 ```
 
 ## Option 2: Install Dependencies Directly (Ubuntu 24.04 x86_64)
@@ -87,4 +73,4 @@ npm --prefix tide_configurator/frontend ci
 npm --prefix tide_configurator/frontend run build
 ```
 
-When installing dependencies directly, make sure `TIDESENSE_ROS_SETUP`, `BOOST_HEADERS` and the Node.js path remain set in the current shell before building. After completing either approach, follow the same commands in the build section of the [main README](https://github.com/HumpbackLab/tidesense#readme). Follow each subproject's README for its own instructions.
+When installing dependencies directly, make sure `TIDESENSE_ROS_SETUP`, `BOOST_HEADERS` and the Node.js path remain set in the current shell before building. Both approaches use the same build commands. Follow each subproject's README for its own instructions. [Build instructions](https://github.com/HumpbackLab/tidesense/blob/master/README.en.md#build)

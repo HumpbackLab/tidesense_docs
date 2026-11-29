@@ -1,20 +1,21 @@
 ---
-title: 'TideSense Quick Start: SD Card, RNDIS and VIO'
-description: Flash the TideSense SD card image, connect over USB RNDIS, focus the stereo cameras in TideConfigurator and start VIO, with Windows 10 and 11 driver instructions.
+title: 'TideSense Quick Start: SD Card, UVC Preview and VIO'
+description: Flash the TideSense SD card image, preview and focus the stereo cameras in Windows Camera, then connect to TideConfigurator over USB RNDIS and start VIO.
 ---
 
 # Quick Start
 
 After completing component assembly and soldering, install the lens holders and lenses.
 
-1. Download the latest SD card release files and flash them to an SD card: [TideSense releases](https://github.com/HumpbackLab/tidesense/releases/latest).
-2. Connect the device to your computer with a USB cable. It should appear as an RNDIS device. If it does not, see the appendix below.
-3. Download the [TideSense source](https://github.com/HumpbackLab/tidesense) and set up the development environment. Using Podman or Docker with the published TideSense development image is strongly recommended to keep the environment consistent. See [Development Environment Setup](development-environment.md).
-4. Build and run [TideConfigurator](https://github.com/HumpbackLab/tide_configurator).
-5. Open the TideConfigurator web interface and connect to the device at `192.168.123.99`, using username `root` and password `tidesense`.
-6. On the Camera Calibration page, select the lens mode (Fisheye) and click Start Preview. Images from both cameras should appear.
-7. Turn the lenses while watching the preview to adjust the focus. Once both views are sharp, secure each lens with its locking ring to prevent it from loosening.
-8. Open the VIO Deployment page and click Start VIO. The device will run SchurVINS using the pre-calibrated files on the SD card. Differences in lens installation and focus between devices can cause the estimate to diverge at this stage; each device needs its own [calibration](calibration.md). For this initial check, confirm that a VIO trajectory appears in the web interface.
+1. Download the latest SD card image and flash it to an SD card. [TideSense releases](https://github.com/HumpbackLab/tidesense/releases/latest)
+2. Connect TideSense to your computer with a USB cable. The computer should detect an RNDIS network adapter and a UVC camera. If the RNDIS adapter does not appear, see the driver instructions in the appendix.
+3. On Windows 10 or 11, open the **Camera** app and check that you can see images from both cameras.
+4. Turn the lenses while watching the preview. Once both views are sharp, secure each lens with its locking ring.
+5. To start development, download the TideSense source and set up the build environment. We recommend using Podman with the published TideSense development image to keep the environment consistent. [TideSense source](https://github.com/HumpbackLab/tidesense) · [Development environment setup](development-environment.md)
+6. Build and run TideConfigurator. [TideConfigurator](https://github.com/HumpbackLab/tide_configurator)
+7. Open the TideConfigurator web interface and connect to `192.168.123.99` with username `root` and password `tidesense`.
+8. To disable UVC autostart, set the startup program to **None** on the **Startup Settings** page, then reboot the device.
+9. On the **VIO Deployment** page, click **Start VIO**. SchurVINS uses the calibration files bundled on the SD card. Differences in assembly and focus can cause VIO to diverge with the bundled calibration, so calibrate each device individually. For the initial check, confirm that a VIO trajectory appears in the web interface. [Calibration guide](calibration.md)
 
 ## Appendix: Installing the RNDIS Driver on Windows 10/11
 
