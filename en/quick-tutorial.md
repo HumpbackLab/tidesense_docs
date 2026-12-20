@@ -15,7 +15,8 @@ After completing component assembly and soldering, install the lens holders and 
 6. Build and run TideConfigurator. [TideConfigurator](https://github.com/HumpbackLab/tide_configurator)
 7. Open the TideConfigurator web interface and connect to `192.168.123.99` with username `root` and password `tidesense`.
 8. To disable UVC autostart, set the startup program to **None** on the **Startup Settings** page, then reboot the device.
-9. On the **VIO Deployment** page, click **Start VIO**. SchurVINS uses the calibration files bundled on the SD card. Differences in assembly and focus can cause VIO to diverge with the bundled calibration, so calibrate each device individually. For the initial check, confirm that a VIO trajectory appears in the web interface. [Calibration guide](calibration.md)
+9. On **VIO Deployment**, enable **ROS 2 VIO messages**, choose the output frame and enter the stereo mounting angles. Click **Start VIO** and check for a trajectory in the web interface. SchurVINS uses the calibration bundled on the SD card. Differences in assembly and focus can cause drift or divergence, so [calibrate each device](calibration.md).
+10. To receive data in your own application or on a flight controller, see [Receive TideSense VIO data over ROS 2 or serial MAVLink](vio-output.md).
 
 ## Appendix: Installing the RNDIS Driver on Windows 10/11
 

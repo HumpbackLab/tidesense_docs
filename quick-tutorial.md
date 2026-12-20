@@ -6,10 +6,11 @@
 - 此时可以使用电脑上的相机应用（Win10/Win11），预览图像，确认硬件没问题。
 - 根据预览图像拧动镜头来对焦，直到左右相机视野都足够清晰，使用固定圈固定此时镜头位置，防止松动
 - 下一步开发：下载代码：https://github.com/HumpbackLab/tidesense 部署开发环境（强烈建议使用 Podman 和 TideSense 已发布的开发镜像，以确保环境一致）
-- 编译构建TideConfigurator 并运行 https://github.com/HumpbackLab/tide_configurator 
+- 编译并运行 [TideConfigurator](https://github.com/HumpbackLab/tide_configurator)。
 - 使用网页访问TideConfigurator，连接设备: 192.168.123.99, 用户名：root, 密码：tidesense
 - 后续如果要关闭UVC模式自动启动，在 开机设置  页面，将启动项设置为None 即可。重启设备生效。
-- 进入 VIO 部署页，点击启动VIO，此时设备上会基于SD上预标定的文件运行schurvins。（由于各个设备安装、对焦可能有所差距，所以此时若发散是正常的，需要各个设备自行标定一次）。确认网页上能观察到vio的轨迹即可
+- 进入 **VIO 部署** 页，勾选 **ROS 2 VIO 消息**，选择输出坐标系并按实际安装方向填写双目安装角。点击 **启动 VIO**，确认网页上能看到轨迹。SchurVINS 会使用 SD 卡上的预标定文件，安装和对焦差异可能导致轨迹发散，请为每台设备单独[标定](calibration.md)。
+- 需要在自己的程序或飞控上接收数据时，参阅[接收 TideSense 的 ROS 2 和串口 MAVLink 数据](vio-output.md)。
 
 
 # 附录：Win10/11安装RNDIS驱动
