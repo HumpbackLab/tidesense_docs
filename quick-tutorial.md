@@ -1,5 +1,7 @@
 # 快速入门
 
+> **TideSense Nano（Hi3516CV610）** 请按[使用海思 BurnTool 通过串口烧写 Nano 固件](nano-serial-flashing.md)操作。下文的 SD 卡镜像适用于 TideSense（SG2002）。
+
 （贴片/焊接完成后，安装好镜头座与镜头）
 - 下载最新SD卡发布文件，并烧录到SD卡中：https://github.com/HumpbackLab/tidesense/releases/latest
 - 使用USB线缆连接设备到电脑，此时应能识别一个RNDIS设备和一个UVC设备，如果未识别，参考附录。

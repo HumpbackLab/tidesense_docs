@@ -5,6 +5,8 @@ description: Flash the TideSense SD card image, preview and focus the stereo cam
 
 # Quick Start
 
+> **TideSense Nano (Hi3516CV610)** owners should follow [Flash TideSense Nano over UART with HiSilicon BurnTool](nano-serial-flashing.md). The SD card image below is for TideSense (SG2002).
+
 After completing component assembly and soldering, install the lens holders and lenses.
 
 1. Download the latest SD card image and flash it to an SD card. [TideSense releases](https://github.com/HumpbackLab/tidesense/releases/latest)
