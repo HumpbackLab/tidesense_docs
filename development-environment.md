@@ -1,16 +1,56 @@
-# 开发环境安装
+# TideSense 与 TideSense Nano 开发环境
 
-以下两种方式提供工程所需的编译依赖。获取源码后，在仓库根目录执行。
+两款设备共用同一份源码目录、Podman 开发镜像和 TideConfigurator。只需连接设备、预览或部署发布包时，直接按[快速入门启动 TideConfigurator](quick-tutorial.md#tideconfigurator) 即可。
 
-## 方式一：使用 Podman
+## 使用 Podman（推荐）
+
+在 Ubuntu 电脑上执行。已有源码时直接进入 `tidesense` 根目录，从 `podman pull` 开始。
 
 ```bash
+sudo apt update
+sudo apt install -y git podman
+git clone https://github.com/HumpbackLab/tidesense.git
+cd tidesense
+podman pull ghcr.io/humpbacklab/tidesense-dev:ubuntu24.04
 ./setup.sh
 ```
 
-## 方式二：直接安装依赖（Ubuntu 24.04 x86_64）
+`./setup.sh` 使用上面拉取的镜像启动容器，工作目录是仓库根目录。平时重新进入只需执行 `./setup.sh`。更新镜像时，先退出容器，再在电脑上重跑最后两条命令。切换板型无需重新拉取镜像。
 
-安装与 [SDK 基础镜像配方](https://github.com/HumpbackLab/tidesense/blob/master/scripts/dev-image/Containerfile.base) 相同的系统工具：
+## 按板型编译固件（可选）
+
+在开发容器的仓库根目录按板型选择一组命令。每组的第一条命令会按对应板型的清单克隆源码仓库。
+
+### TideSense Nano（Hi3516CV610）
+
+```bash
+./scripts/repo_clone.sh --gitclone ./scripts/nano.xml
+JOBS=4 bash scripts/nano/build.sh all
+```
+
+完整构建时，脚本也会按 `scripts/nano.xml` 补齐缺少的仓库。以后重新编译，只需执行第二条命令。
+
+发布包为 `install/nano/tidesense-nano.tar.gz`。解压后按[串口烧写教程](nano-serial-flashing.md)写入 SPI NOR。
+
+### TideSense（SG2002）
+
+```bash
+./scripts/repo_clone.sh --gitclone ./scripts/subtree.xml
+source build/envsetup_soc.sh
+defconfig sg2002_tidesense_arm64_sd
+clean_all
+build_all
+```
+
+将生成的 `install/soc_sg2002_tidesense_arm64_sd/tidesense-sdcard.img` 写入 SD 卡。
+
+两款设备启动后，按[快速入门](quick-tutorial.md#usb-rndis)配置 USB 网络并连接 TideConfigurator。
+
+## 可选：在 Ubuntu 24.04 x86_64 上直接安装依赖
+
+若要直接在电脑上运行配置器，请先在 `tidesense` 根目录执行 `git clone https://github.com/HumpbackLab/tide_configurator.git`。已有 `tide_configurator/` 时跳过这一步。
+
+安装 [SDK 基础镜像配方](https://github.com/HumpbackLab/tidesense/blob/master/scripts/dev-image/Containerfile.base) 中的常用系统工具：
 
 ```bash
 sudo apt update
@@ -68,4 +108,4 @@ npm --prefix tide_configurator/frontend ci
 npm --prefix tide_configurator/frontend run build
 ```
 
-直接安装时，编译前需确保 `TIDESENSE_ROS_SETUP`、`BOOST_HEADERS` 和 Node.js 路径仍在当前 shell 中。完成任一方式后，都按主 README 的[编译章节](../README.md#编译)执行相同的命令；各子项目按其 README 操作。
+直接安装后，在当前终端执行 `./tide_configurator/run.sh`，浏览器打开 <http://127.0.0.1:8765>。新开终端时，先执行 `source tide_configurator/.venv/bin/activate`。查看实时轨迹还需执行 `source "$TIDESENSE_ROS_SETUP"`。

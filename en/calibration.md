@@ -1,119 +1,95 @@
 ---
-title: TideSense Stereo Camera and IMU Calibration Guide
-description: Calibrate TideSense stereo cameras and the SC7U22 IMU with TideConfigurator, review calibration reports and apply the generated SchurVINS configuration to your device.
+title: Camera and IMU Calibration for TideSense and TideSense Nano
+description: Measure an AprilGrid, record motion, calibrate a monocular or stereo camera with the IMU and apply the results to OpenVINS or SchurVINS.
 ---
 
-# Stereo and IMU Calibration
+# Camera and IMU Calibration
 
-This page explains how to use TideConfigurator to calibrate the TideSense stereo cameras and onboard SC7U22 IMU, then apply the results to SchurVINS.
+Both TideSense and TideSense Nano use TideConfigurator. **One motion recording covers camera calibration and joint camera–IMU calibration.** The solver first estimates the camera intrinsics and lens distortion, then the position, orientation and time offset of the camera relative to the IMU. For stereo it also estimates the relative pose of the two cameras.
 
-A single motion recording is used first for stereo calibration and then for joint camera–IMU calibration. The process estimates camera intrinsics and distortion, extrinsics between the left and right cameras, camera–IMU extrinsics and time offsets, and IMU parameters such as scale factors and axis misalignment. The final output is a ready-to-use `schurvins.yaml`.
+Recalibrate after changing a lens, focus, camera position, resolution, crop or image orientation.
 
-Lens installation, focus and assembly vary between devices, so calibrating each device after assembly is recommended. Recalibrate after replacing lenses, refocusing, changing camera mounting positions, or changing the image resolution or cropping settings.
+## 1. Prepare the device and workspace
 
-## 1. Prepare the Device and Calibration Environment
+Follow the [quick start](quick-tutorial.md) to connect the board, focus each lens and secure it. Prepare a ruler marked in millimeters and a flat monitor that can display the AprilGrid target clearly. The shared development image includes Kalibr.
 
-Follow the [Quick Start](quick-tutorial.md) to connect the device and focus the lenses. Secure the lenses so they cannot loosen during recording. Prepare a ruler marked in millimeters and a flat-panel monitor that can display the calibration target clearly.
-
-Open <http://127.0.0.1:8765> and connect to the device:
-
-| Item | Setting |
-| --- | --- |
-| Board type | TideSense |
-| SSH address | `192.168.123.99` |
-| Username | `root` |
-| Password | `tidesense` |
-
-## 2. Select the Lens Type and Capture Dimensions
-
-Open the Camera Calibration page and select the installed lens type under Calibration Settings:
-
-| Lens mode | Distortion model | When to select it |
+| Board | Before recording | VIO configuration |
 | --- | --- | --- |
-| Wide-angle | Radtan (`pinhole-radtan`) | For standard or wide-angle lenses |
-| Fisheye | Equidistant (`pinhole-equi`) | For fisheye lenses |
+| TideSense (stereo) | If UVC is running, click **Stop UVC** in **Settings** and wait for USB networking to return. Check both camera feeds. | SchurVINS · `schurvins.yaml` |
+| TideSense Nano (monocular) | Insert a FAT32 SD card with the board powered off. After boot, check the available space. In **VIO deployment**, upload and deploy `openvins-nano.tar.gz`. Use native **640 × 400** for calibration and VIO. | OpenVINS · `openvins-calibration.zip` |
 
-If your device has fisheye lenses, select Fisheye. The interface defaults to Wide-angle, so check the selection before starting calibration.
+Stop any running VIO session under **VIO deployment**. Keep the lenses, cameras and IMU fixed relative to one another throughout recording.
 
-Click Start Preview and confirm that both cameras produce images and the calibration target details are clear. The right camera on TideSense is mounted upside down, rotated by 180°, so it is normal for the right preview image to have a different orientation from the left. Calibration uses the raw images, with the mounting orientation represented by the extrinsics. Keep the image handling consistent between recording and operation.
+## 2. Select the lens model and capture resolution
 
-Record under bright, even lighting, avoiding reflections and overexposure. The automatic exposure limit defaults to 500 µs. If the image is too dark, improve the lighting first, then adjust the exposure limit while checking image sharpness. Before changing exposure settings, stop capture and VIO. Click Save, then restart the preview. The saved settings also apply to subsequent recording and VIO sessions.
+Under **Camera calibration → Calibration settings**, choose the model that matches the installed lens. Select the same resolution you will use for VIO.
 
-## 3. Display and Measure the Calibration Target
+| Lens model | Distortion model | Use for |
+| --- | --- | --- |
+| Wide angle | Radtan (`pinhole-radtan`) | Standard or wide-angle lenses |
+| Fisheye | Equidistant (`pinhole-equi`) | Fisheye lenses |
 
-1. Secure the monitor and open the On-screen Calibration Target. If you want to use Full Screen, enter full-screen mode before measuring.
-2. Use the ruler to measure the horizontal distance **from the outer left edge of the small black square at the left end to the outer right edge of the small black square at the right end**.
-3. Enter the measurement in **millimeters (mm)** as the Measured Span in the target measurement controls.
-4. After measuring, keep the browser zoom, window size and displayed target size unchanged.
+Click **Start preview** and check that the black and white edges on the target are sharp in each view. The right camera on the stereo board is mounted 180° from the left, so the two images may have different orientations. Keep the image orientation settings consistent between recording and operation.
 
-## 4. Record Calibration Data
+Use bright, even lighting and avoid glare and overexposure. The automatic exposure limit defaults to 500 µs.
 
-**Keep the calibration target stationary and move the entire TideSense device.** Moving only the target does not provide the device motion required for joint camera–IMU calibration.
+## 3. Display and measure the target
 
-Start with a 120-second recording. Alternatively, enter `0` for Recording Duration and click Stop Recording manually. A duration of 60–120 seconds is a useful starting point; assess whether the data is sufficient from image coverage, motion excitation and the calibration reports.
+1. Secure the monitor and open **On-screen target**. If you plan to use full screen, enter that mode before measuring.
+2. Measure horizontally **from the left edge of the leftmost black square to the right edge of the rightmost black square**.
+3. Enter the **Measured width** in **millimeters (mm)** under **Measure the target**.
+4. Keep the browser zoom, window size and displayed target dimensions unchanged after measuring.
 
-Before starting, use the stereo preview to confirm that the target appears large enough in both camera views. For 640 × 400 capture, try an initial distance of approximately 40–60 cm, then adjust according to the actual target size, focus and shared field of view of the two cameras.
+## 4. Record motion
 
-After clicking Start Recording, combine the following movements, keeping them smooth to avoid blur:
+**Keep the target still and move the entire board.** Moving the target alone gives the IMU no corresponding motion to measure.
 
-- Rotate around each axis.
-- Move forward and backward.
-- Move the target's image across the center and edges of the fisheye field of view.
-- Move the device slowly in a figure-eight pattern.
+1. Check that the target fills a substantial part of the preview. For 640 × 400 capture, start about 40–60 cm away and adjust for target size and focus. On the stereo board, keep the target clearly visible to both cameras.
+2. Start with a 60–120 second recording. Click **Start recording** and rotate the board smoothly around each of its three axes. Move forward and back, left and right, then up and down. A slow figure eight can help move the target across the center, edges and corners of the image. Avoid motion blur.
+3. Wait for the timer or click **Stop recording**. For manual timing, set the duration to `0` before recording.
+4. Wait for the recording to finish saving. Under **Prepare calibration**, select the recording and check the target width used during capture. If the data is still on the board, click **Download recording** and wait for the transfer to finish.
 
-## 5. Import IMU Noise Parameters
+## 5. Import IMU noise parameters
 
-Under Prepare Calibration, click Import IMU Noise Parameters and select a YAML file. These are the IMU's statistical noise parameters, used to weight the inertial observations during calibration.
+Under **Prepare calibration**, click **Import IMU noise parameters** and select a YAML file for the installed IMU. These parameters determine the weight of the inertial measurements in the solver.
 
-The file must contain the following fields, each with a finite value greater than zero:
+- **Stereo** users should check the installed IMU model. For an SC7U22, try `tide_configurator/calibration/sc7u22.yaml` for an initial test.
+- **Nano** uses an LSM6DSO. For an initial test, try `tide_configurator/calibration/lsm6dso.yaml`. For [stationary IMU sampling](imu-static.md), stop recording and VIO, place the board on a vibration-free surface and click **Start sampling** under **IMU calibration**. Keep it still throughout sampling. When the result is ready, click **Use for camera calibration** or download and import `imu.yaml`.
+
+Stationary sampling estimates noise. The solver still needs the motion recording from step 4 to estimate the relative pose and time offset. The following fields must all be finite and positive.
 
 | Field | Meaning | Unit |
 | --- | --- | --- |
-| `update_rate` | Actual sampling rate; should be close to 200 Hz | Hz |
+| `update_rate` | Measured sample rate of the installed IMU | Hz |
 | `gyroscope_noise_density` | Gyroscope white noise density | rad/s/√Hz |
 | `gyroscope_random_walk` | Gyroscope bias random walk | rad/s²/√Hz |
 | `accelerometer_noise_density` | Accelerometer white noise density | m/s²/√Hz |
 | `accelerometer_random_walk` | Accelerometer bias random walk | m/s³/√Hz |
 
-The TideConfigurator repository includes [`calibration/sc7u22.yaml`](https://github.com/HumpbackLab/tide_configurator/blob/master/calibration/sc7u22.yaml), containing Allan estimates from an existing SC7U22 recording. You can use it for an initial check of the workflow.
+## 6. Run joint calibration
 
-## 6. Start Joint Calibration
+Click **Start calibration** and follow progress in **Calibration history**. The solver uses the same recording for monocular or stereo calibration and then for joint camera–IMU calibration. The `scale-misalignment` model estimates IMU scale factors and axis misalignment.
 
-Click Start Calibration. The interface opens Calibration History and proceeds through data preparation, stereo calibration, joint camera–IMU calibration and a results summary. Both calibration stages use the same recording, so no second capture is needed.
+Keep TideConfigurator running on the computer. If a job fails, inspect its log, correct the inputs or record another sequence, then create a new job.
 
-Joint calibration uses the `scale-misalignment` IMU model.
+## 7. Review the results
 
-Keep the local TideConfigurator service running throughout calibration. Click View Logs to check progress. If a job fails, retain the logs, correct the inputs or record new data according to the cause, then create a new job.
-
-## 7. Review the Calibration Results
-
-After completion, the job card displays the Measured Stereo Baseline, Left Camera Time Offset and configuration SHA-256. It also provides a Stereo Report, Camera–IMU Report and Download VIO Configuration.
-
-**Calibration Complete means that computation and configuration export succeeded; the quality is still Pending Review.** Review both PDF reports first:
+**Review the quality of every completed solution.** In **Calibration history**, open the **Mono report** or **Stereo report** for your board, then the **Camera–IMU report**.
 
 | Check | What to look for |
 | --- | --- |
-| Corner coverage | Both cameras should have enough observations covering the edges and all four corners, rather than only the center. |
-| Reprojection error | Check both cameras, the error distribution and outliers. As a general guideline, reprojection error should be below 0.5 px. |
-| Inertial residuals | Look for obvious anomalies in gyroscope and accelerometer residuals, and check that the motion covered every axis. |
-| Stereo baseline | TideSense has a designed baseline of 50 mm. If the result differs substantially, first check the measured target span and image quality. |
-| Time offsets | Check for obvious anomalies and whether the estimates remain stable across independent calibrations. |
-| Repeatability | Calibrate again with an independent recording and check whether the results are broadly consistent. |
+| Corner coverage | Each camera should have observations at the center, edges and all four corners. If points cluster near the center, add more horizontal and vertical motion. |
+| Reprojection error | Review the distribution and outliers for each camera. Use 0.5 px as an initial reference. If one camera has larger errors, check its focus, reflections and lens model. |
+| Inertial residuals | Check for unusual accelerometer or gyroscope residuals and confirm that the motion covered all axes. |
+| Timing and repeatability | Repeat with an independent recording and compare the time offsets and extrinsics. |
+| Baseline (stereo only) | The design value is 50 mm. If the estimate differs substantially, check the measured target width and image quality. Keep the estimated extrinsics. Skip this check on Nano. |
 
-The 50 mm baseline is a design value for comparison. Keep the actual estimated extrinsics in the final configuration and validate them through independent VIO runs.
+By default, results are stored under `tide_configurator/data/jobs/<job-id>/result/` on the computer. Keep the recording, measured target width, IMU noise file, reports and configuration together.
 
-Output files are saved by default under TideConfigurator's `data/jobs/<job-id>/result/` directory.
+## 8. Apply the configuration and verify VIO
 
-Keep the raw recording, measured target dimensions, IMU noise file, reports and generated configuration together for traceability and repeat calibration.
-
-## 8. Apply the Configuration and Validate VIO
-
-1. Confirm that you are connected to the device used for this calibration and that its lenses and capture dimensions have not changed.
-2. Stop VIO on the VIO Deployment page.
-3. Return to Calibration History and click Apply to Device for this job. TideConfigurator backs up the device's old configuration before writing the new one.
-4. Check that the calibration configuration's SHA-256 matches the current configuration on the device. When they match, the job card displays Currently in Use.
-5. Open the VIO Deployment page, click Start VIO and inspect the trajectory and tracking status.
-
-Use the complete generated `schurvins.yaml`. Avoid manually combining camera and IMU parameters from different jobs, or applying time offsets and IMU compensation twice. Clicking Download VIO Configuration only saves the file to your computer; it does not update the device's configuration.
+1. Confirm that the connected device, lenses, resolution and orientation match the recording. Stop VIO under **VIO deployment**.
+2. In **Calibration history**, click **Apply to device** for the correct job. **Download VIO configuration** only saves a copy on your computer.
+3. Open **VIO deployment** and click **Start VIO**.
 
 For validation, move to a scene with clear texture and stable lighting. Initialize while stationary, then perform slow translations and rotations before returning near the starting position. Check whether tracking remains continuous and whether the pose exhibits obvious jumps or rapid divergence. Assess the results over multiple runs.

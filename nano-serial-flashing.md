@@ -81,6 +81,8 @@ Partition burnt completed!
 
 关闭 BurnTool 释放串口。要检查启动情况，可用串口终端以 `115200 8N1` 打开同一 COM 口，给 Nano 断电再上电，确认能看到 U-Boot 和 Linux 启动日志。
 
+接下来用 USB-C 数据线把 Nano 连接到电脑，按[快速入门中的 USB RNDIS 步骤](quick-tutorial.md#usb-rndis)配置网络并启动 TideConfigurator。选择 **TideSense Nano**，连接 `192.168.123.98` 即可预览，无需插 SD 卡。
+
 ## 常见问题
 
 | 现象 | 处理方法 |

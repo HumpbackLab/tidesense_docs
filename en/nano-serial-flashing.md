@@ -86,6 +86,8 @@ Partition burnt completed!
 
 Close BurnTool to release the COM port. To check the first boot, open the same port in a serial terminal at `115200 8N1`, power-cycle the Nano and look for U-Boot followed by the Linux boot log.
 
+Next, connect the Nano to your computer with a USB-C data cable. Continue from [USB RNDIS in the quick start](quick-tutorial.md#usb-rndis) to set up networking and launch TideConfigurator. Select **TideSense Nano** and connect to `192.168.123.98` to preview the camera without an SD card.
+
 ## Troubleshooting
 
 | Symptom | What to check |
