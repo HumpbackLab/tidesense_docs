@@ -22,7 +22,7 @@ Stop any running VIO session under **VIO deployment**. Keep the lenses, cameras 
 
 ## 2. Select the lens model and capture resolution
 
-Under **Camera calibration → Calibration settings**, choose the model that matches the installed lens. Select the same resolution you will use for VIO.
+Under **Camera calibration → Calibration settings**, the lens model defaults to **Fisheye**. For standard or wide-angle lenses, select **Wide angle**. Use the same resolution you will use for VIO.
 
 | Lens model | Distortion model | Use for |
 | --- | --- | --- |
